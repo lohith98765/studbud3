@@ -1,1 +1,294 @@
-__CONTENT__
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StudBud · Study Materials</title>
+<meta name="description" content="Search and open study materials by file name." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236d5efc'/%3E%3Cpath d='M18 20h20a8 8 0 0 1 8 8v18H26a8 8 0 0 1-8-8z' fill='%23fff'/%3E%3Cpath d='M26 28h12M26 34h12' stroke='%236d5efc' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#0d1024;
+    --bg-2:#141838;
+    --panel:rgba(255,255,255,.06);
+    --panel-hi:rgba(255,255,255,.1);
+    --line:rgba(255,255,255,.1);
+    --text:#f2f3fb;
+    --muted:#a3a8c6;
+    --accent:#8b7cff;
+    --accent-2:#43d9c3;
+    --amber:#ffc46b;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(139,124,255,.38), transparent 60%),
+      radial-gradient(800px 500px at 95% 5%, rgba(67,217,195,.16), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg-2));
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    padding:0 20px 70px;
+  }
+  .wrap{max-width:1040px;margin:0 auto}
+
+  header{padding:56px 0 22px;display:flex;flex-direction:column;gap:14px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--accent),#5d4fe0 60%,#3b32a8);
+    box-shadow:0 10px 30px rgba(109,94,252,.45);
+  }
+  .logo svg{width:24px;height:24px}
+  .brand h1{font-size:20px;margin:0;letter-spacing:.2px;font-weight:700}
+  .brand span{color:var(--muted);font-weight:500}
+  .hero{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0 0;font-weight:800;letter-spacing:-.8px}
+  .hero em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);margin:0;max-width:56ch;line-height:1.55;font-size:15px}
+
+  .search-shell{position:relative;margin-top:12px}
+  .search{
+    display:flex;align-items:center;gap:12px;
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:18px;padding:0 16px;height:62px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    transition:border-color .18s, box-shadow .18s, background .18s;
+  }
+  .search:focus-within{
+    border-color:rgba(139,124,255,.7);
+    background:var(--panel-hi);
+    box-shadow:0 0 0 4px rgba(139,124,255,.16), 0 18px 40px rgba(0,0,0,.28);
+  }
+  .search svg{flex:0 0 auto;width:21px;height:21px;color:var(--muted)}
+  .search input{
+    flex:1;min-width:0;background:transparent;border:0;outline:none;color:var(--text);
+    font-size:17px;font-family:inherit;height:100%;
+  }
+  .search input::placeholder{color:#7d83a6}
+  .clear{
+    border:0;background:rgba(255,255,255,.08);color:var(--text);
+    width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+    display:none;place-items:center;
+  }
+  .clear:hover{background:rgba(255,255,255,.16)}
+  .clear.show{display:grid}
+  .kbd{
+    font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:7px;
+    padding:3px 7px;background:rgba(255,255,255,.04);white-space:nowrap;
+  }
+  @media (max-width:560px){ .kbd{display:none} }
+
+  .meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 2px 12px;flex-wrap:wrap}
+  .count{color:var(--muted);font-size:13.5px}
+  .count b{color:var(--text);font-weight:600}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+    padding:6px 12px;border-radius:999px;font-size:12.5px;cursor:pointer;font-family:inherit;
+  }
+  .chip:hover{color:var(--text);border-color:rgba(255,255,255,.22)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:14px}
+  .card{
+    position:relative;display:flex;flex-direction:column;gap:14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;text-decoration:none;color:inherit;overflow:hidden;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    transition:transform .16s, border-color .16s, background .16s, box-shadow .16s;
+    animation:rise .28s ease both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card::after{
+    content:"";position:absolute;inset:auto -30% -50% auto;width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle, rgba(139,124,255,.22), transparent 65%);
+    opacity:0;transition:opacity .2s;pointer-events:none;
+  }
+  .card:hover{transform:translateY(-3px);border-color:rgba(139,124,255,.55);background:var(--panel-hi);box-shadow:0 16px 36px rgba(0,0,0,.32)}
+  .card:hover::after{opacity:1}
+  .top{display:flex;align-items:flex-start;gap:12px}
+  .pdf-badge{
+    flex:0 0 auto;width:42px;height:48px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(150deg,#ff7a7a,#e04343);color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px;
+    box-shadow:0 8px 18px rgba(224,67,67,.32);
+  }
+  .name{margin:0;font-size:15.5px;line-height:1.35;font-weight:650;word-break:break-word}
+  .path{color:var(--muted);font-size:12px;margin-top:4px;word-break:break-all}
+  mark{background:rgba(255,196,107,.28);color:#ffd898;border-radius:4px;padding:0 2px}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:4px}
+  .size{color:var(--muted);font-size:12.5px}
+  .open{
+    display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;
+    color:#cfc8ff;background:rgba(139,124,255,.16);border:1px solid rgba(139,124,255,.3);
+    padding:7px 11px;border-radius:10px;
+  }
+  .card:hover .open{background:var(--accent);color:#fff;border-color:transparent}
+
+  .empty{
+    display:none;text-align:center;padding:60px 20px;border:1px dashed var(--line);border-radius:var(--radius);
+    color:var(--muted);background:rgba(255,255,255,.02);
+  }
+  .empty.show{display:block}
+  .empty strong{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
+  footer a{color:#bdb5ff;text-decoration:none}
+  footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 5h9a4 4 0 0 1 4 4v10H9a4 4 0 0 1-4-4V5z" fill="#fff"/><path d="M9 9.5h6M9 13h6" stroke="#6d5efc" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <h1>StudBud <span>/ study materials</span></h1>
+    </div>
+    <h2 class="hero">Find your notes <em>in a second.</em></h2>
+    <p class="sub">Type any part of a file name to match it instantly. Tap a card to open the PDF.</p>
+
+    <div class="search-shell">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search files, e.g. rectifier, BJT, lab manual…" aria-label="Search study materials by file name" />
+        <button class="clear" id="clear" type="button" aria-label="Clear search">✕</button>
+        <span class="kbd">press /</span>
+      </label>
+    </div>
+
+    <div class="meta">
+      <div class="count" id="count"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">
+      <strong>No file matches that.</strong>
+      Try a shorter word, like <em>BJT</em> or <em>lab</em>.
+    </div>
+  </main>
+
+  <footer>
+    <div id="total"></div>
+    <div>StudBud · files stay in this GitHub repository</div>
+  </footer>
+</div>
+
+<script>
+  // Every file in the repository root. Add new PDFs to this list (or send them over and I will add them).
+  const files = [
+    "AEC Lab Manual.pdf",
+    "BJT Cascode.pdf",
+    "BJT RC Coupled Experiment.pdf",
+    "Darlington Emitter followers.pdf",
+    "FET RC.pdf",
+    "FullWaveBridgeRectifier.pdf",
+    "Pushpull Amplifier.pdf",
+    "Transitor characteristics Experiment.pdf"
+  ];
+
+  const grid = document.getElementById("grid");
+  const qInput = document.getElementById("q");
+  const clearBtn = document.getElementById("clear");
+  const countEl = document.getElementById("count");
+  const totalEl = document.getElementById("total");
+  const emptyEl = document.getElementById("empty");
+  const chipsEl = document.getElementById("chips");
+
+  const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fmtSize = b => b < 1024 ? b + " B" : b < 1048576 ? (b/1024).toFixed(0) + " KB" : (b/1048576).toFixed(2) + " MB";
+  const prettyName = n => n.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+
+  let sized = false;
+
+  function highlight(name, terms){
+    if(!terms.length) return esc(name);
+    const re = new RegExp("(" + terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "ig");
+    return name.split(re).map((part, i) => i % 2 ? "<mark>" + esc(part) + "</mark>" : esc(part)).join("");
+  }
+
+  function render(){
+    const raw = qInput.value.trim();
+    const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
+    const shown = files.filter(f => {
+      const low = f.toLowerCase();
+      return terms.every(t => low.includes(t));
+    });
+
+    clearBtn.classList.toggle("show", raw.length > 0);
+    grid.innerHTML = shown.map((f, i) => `
+      <a class="card" href="${encodeURI(f)}" target="_blank" rel="noopener" style="animation-delay:${Math.min(i * 28, 220)}ms" data-file="${esc(f)}">
+        <div class="top">
+          <div class="pdf-badge" aria-hidden="true">PDF</div>
+          <div>
+            <h3 class="name">${highlight(prettyName(f), terms)}</h3>
+            <div class="path">${highlight(f, terms)}</div>
+          </div>
+        </div>
+        <div class="foot">
+          <span class="size" data-size>${sized ? "" : "PDF"}</span>
+          <span class="open">Open
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </span>
+        </div>
+      </a>`).join("");
+
+    emptyEl.classList.toggle("show", shown.length === 0);
+    countEl.innerHTML = raw
+      ? `<b>${shown.length}</b> of ${files.length} files match “${esc(raw)}”`
+      : `<b>${files.length}</b> files ready to open`;
+
+    if(sized) applySizes();
+  }
+
+  function applySizes(){
+    document.querySelectorAll(".card").forEach(card => {
+      const el = card.querySelector("[data-size]");
+      const f = card.dataset.file;
+      if(el && sizeMap[f]) el.textContent = fmtSize(sizeMap[f]);
+    });
+  }
+
+  // File sizes are measured once from the browser cache, so we do not need to hardcode them.
+  const sizeMap = {};
+  function measureSizes(){
+    if(sized) return;
+    sized = true;
+    files.forEach(f => {
+      fetch(encodeURI(f), { method: "HEAD" })
+        .then(r => { const n = parseInt(r.headers.get("content-length") || "0", 10); if(n) sizeMap[f] = n; })
+        .catch(() => {})
+        .finally(applySizes);
+    });
+  }
+  measureSizes();
+
+  // Quick chips from the first word of each file name.
+  const firstWords = [...new Set(files.map(f => prettyName(f).split(" ")[0]))].slice(0, 6);
+  chipsEl.innerHTML = firstWords.map(w => `<button class="chip" type="button">${esc(w)}</button>`).join("");
+  chipsEl.addEventListener("click", e => {
+    const b = e.target.closest(".chip");
+    if(!b) return;
+    qInput.value = b.textContent;
+    render();
+    qInput.focus();
+  });
+
+  qInput.addEventListener("input", render);
+  clearBtn.addEventListener("click", () => { qInput.value = ""; render(); qInput.focus(); });
+  document.addEventListener("keydown", e => {
+    if(e.key === "/" && document.activeElement !== qInput){ e.preventDefault(); qInput.focus(); qInput.select(); }
+    if(e.key === "Escape" && document.activeElement === qInput && qInput.value){ qInput.value = ""; render(); }
+  });
+
+  totalEl.textContent = `${files.length} study materials · updated December 2026`;
+  render();
+  applySizes();
+</script>
+</body>
+</html>
